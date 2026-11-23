@@ -11,7 +11,7 @@ export const metadata = buildMetadata({
   path: "/terminos-y-condiciones",
 });
 
-const UPDATED = "19 de noviembre de 2026";
+const UPDATED = "23 de noviembre de 2026";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -87,7 +87,7 @@ export default function TermsPage() {
 
         <Section title="5. Cuentas de cliente">
           <p>
-            Para comprar en la tienda en línea puede crear una cuenta. Usted se compromete a brindar
+            Puede crear una cuenta de cliente en el sitio. Usted se compromete a brindar
             datos veraces y a mantener la confidencialidad de su contraseña, y es responsable de la
             actividad realizada con su cuenta. Granalto podrá suspender cuentas que se usen de forma
             fraudulenta o contraria a estos términos.
@@ -95,19 +95,26 @@ export default function TermsPage() {
         </Section>
 
         <Section title="6. Compras en la tienda en línea">
+          <p>
+            La tienda muestra productos a modo de catálogo. La compra en línea puede no estar
+            habilitada; en ese caso, la disponibilidad, el precio y la compra se confirman con nuestro
+            equipo. Cuando esté habilitada:
+          </p>
           <List
             items={[
               "Los precios se muestran en la moneda indicada en cada producto. Antes de pagar, el resumen de compra muestra el total a cobrar.",
-              "El pedido se confirma cuando el pago es aprobado. Le enviaremos un correo de confirmación con el detalle de su compra.",
-              "Si por un error evidente un producto se publica con un precio o una descripción incorrectos, o si un producto deja de estar disponible, le contactaremos para ofrecerle una alternativa o el reembolso total de lo pagado.",
+              "El pedido se confirma cuando el pago es aprobado y puede consultarlo en su cuenta.",
+              "Si un producto se publica con un precio o una descripción incorrectos por un error evidente, o deja de estar disponible, le contactaremos para acordar una solución conforme a la ley.",
             ]}
           />
         </Section>
 
         <Section title="7. Pagos">
           <p>
-            Los pagos con tarjeta se procesan a través de la pasarela GreenPay, con autenticación 3D
-            Secure. Granalto no almacena el número completo de su tarjeta ni su código de seguridad.
+            Cuando la compra en línea esté habilitada, los pagos con tarjeta se autorizan a través de la
+            pasarela GreenPay, con verificación 3D Secure. El tratamiento de los datos de la tarjeta se
+            explica en nuestra{" "}
+            <Link href="/politica-de-privacidad" className="underline underline-offset-4">política de privacidad</Link>.
             El cargo puede estar sujeto a las condiciones del banco emisor de su tarjeta.
           </p>
         </Section>

@@ -11,7 +11,7 @@ export const metadata = buildMetadata({
   path: "/politica-de-privacidad",
 });
 
-const UPDATED = "19 de noviembre de 2026";
+const UPDATED = "23 de noviembre de 2026";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -35,7 +35,7 @@ function List({ items }: { items: ReactNode[] }) {
 /**
  * Política de privacidad conforme a la Ley N.º 8968 de Costa Rica, redactada
  * según el funcionamiento real del sitio (formularios, cuentas, tienda,
- * pagos con GreenPay, proveedores y cookies). Se recomienda su revisión
+ * pagos, proveedores y cookies). Se recomienda su revisión
  * periódica por el asesor legal de Granalto.
  */
 export default function PrivacyPage() {
@@ -70,11 +70,11 @@ export default function PrivacyPage() {
             items={[
               <><strong className="text-ink">Formularios de contacto y asesoría:</strong> nombre, correo electrónico, teléfono, tipo de cliente, tipo de proyecto, provincia y mensaje.</>,
               <><strong className="text-ink">Solicitudes de cotización:</strong> datos de contacto y la información de su proyecto (por ejemplo, medidas, forma, material, acabados y extras).</>,
-              <><strong className="text-ink">Cuenta de cliente:</strong> nombre, correo electrónico y contraseña. La contraseña se guarda cifrada y nunca es visible para nuestro personal.</>,
-              <><strong className="text-ink">Compras en la tienda en línea:</strong> teléfono, dirección de entrega, notas del pedido, productos, montos e historial de pedidos.</>,
-              <><strong className="text-ink">Pagos con tarjeta:</strong> los datos de su tarjeta se ingresan en el formulario seguro de la pasarela de pagos GreenPay, se transmiten cifrados y se validan con 3D Secure. Granalto no almacena el número completo de su tarjeta ni su código de seguridad.</>,
+              <><strong className="text-ink">Cuenta de cliente:</strong> nombre, correo electrónico y contraseña. La autenticación la gestiona Supabase, que no guarda la contraseña en texto legible.</>,
+              <><strong className="text-ink">Compras en la tienda en línea (cuando la compra en línea esté habilitada):</strong> nombre, correo, teléfono, dirección de entrega, notas del pedido, productos, montos e historial de pedidos.</>,
+              <><strong className="text-ink">Pagos con tarjeta (cuando la compra en línea esté habilitada):</strong> los datos de la tarjeta se ingresan en un formulario de este sitio y se envían por conexión HTTPS a nuestro servidor, que los transmite a la pasarela GreenPay para autorizar el cobro. La verificación 3D Secure utiliza tecnología de Evervault. En el pedido se guardan la referencia del pago, la marca de la tarjeta y sus últimos cuatro dígitos; no se guardan el número completo ni el código de seguridad.</>,
               <><strong className="text-ink">Comunicaciones:</strong> la información que usted comparta al escribirnos por correo, teléfono o WhatsApp.</>,
-              <><strong className="text-ink">Datos de navegación:</strong> solo si usted acepta las cookies de analítica, información sobre cómo usa el sitio (páginas visitadas, tipo de dispositivo y navegador, ubicación aproximada y fuente de la visita).</>,
+              <><strong className="text-ink">Datos de navegación:</strong> si usted acepta las cookies, información sobre cómo usa el sitio (páginas visitadas, tipo de dispositivo y navegador, ubicación aproximada y fuente de la visita). Si no las acepta, Google recibe señales limitadas sin cookies, como se explica en la sección 10.</>,
             ]}
           />
           <p>
@@ -89,9 +89,9 @@ export default function PrivacyPage() {
               "Responder sus consultas y brindarle asesoría sobre materiales y proyectos.",
               "Preparar cotizaciones, coordinar visitas de medición, fabricación, entrega e instalación.",
               "Crear y administrar su cuenta de cliente.",
-              "Procesar sus pedidos y pagos, y enviarle confirmaciones y avisos sobre su compra.",
+              "Procesar sus pedidos y pagos, cuando la compra en línea esté habilitada.",
               "Cumplir obligaciones legales, contables y tributarias, como la facturación.",
-              "Analizar el uso del sitio para mejorarlo, únicamente si usted aceptó las cookies de analítica.",
+              "Medir el uso del sitio y el resultado de nuestra publicidad en Google, según su elección de cookies.",
               "Enviarle información sobre productos, novedades y promociones, solo si usted lo autoriza. Puede retirar esta autorización en cualquier momento.",
             ]}
           />
@@ -100,8 +100,8 @@ export default function PrivacyPage() {
 
         <Section title="4. Consentimiento">
           <p>
-            Al enviar un formulario, crear una cuenta, realizar una compra o aceptar las cookies de
-            analítica, usted otorga su consentimiento expreso e informado para el tratamiento de sus
+            Al enviar un formulario, crear una cuenta, realizar una compra o aceptar las
+            cookies, usted otorga su consentimiento expreso e informado para el tratamiento de sus
             datos con las finalidades descritas en esta política. Puede revocar su consentimiento en
             cualquier momento, sin efectos retroactivos, escribiendo a {email}.
           </p>
@@ -109,16 +109,16 @@ export default function PrivacyPage() {
 
         <Section title="5. Con quién compartimos sus datos">
           <p>
-            Para operar el sitio y prestar nuestros servicios, compartimos datos únicamente con
-            proveedores que los tratan por cuenta nuestra y bajo medidas de seguridad:
+            Para operar el sitio y prestar nuestros servicios, compartimos datos con
+            los siguientes proveedores, según el servicio que usted utilice:
           </p>
           <List
             items={[
               <><strong className="text-ink">Vercel:</strong> alojamiento del sitio web.</>,
               <><strong className="text-ink">Supabase:</strong> base de datos y autenticación de cuentas.</>,
-              <><strong className="text-ink">Resend:</strong> envío de correos de confirmación y avisos.</>,
-              <><strong className="text-ink">GreenPay:</strong> procesamiento de pagos con tarjeta.</>,
-              <><strong className="text-ink">Google (Google Analytics y Google Tag Manager):</strong> medición del uso del sitio, solo con su consentimiento.</>,
+              <><strong className="text-ink">Resend:</strong> envío de los correos que generan los formularios del sitio.</>,
+              <><strong className="text-ink">GreenPay y Evervault:</strong> procesamiento y verificación 3D Secure de pagos con tarjeta, cuando la compra en línea esté habilitada.</>,
+              <><strong className="text-ink">Google (Tag Manager, Analytics y Google Ads):</strong> medición del uso del sitio y de los resultados de nuestra publicidad, según su elección de cookies.</>,
               <><strong className="text-ink">WhatsApp (Meta):</strong> cuando usted decide escribirnos por ese medio.</>,
               <><strong className="text-ink">Personal y colaboradores de Granalto</strong> que participan en la medición, fabricación, entrega e instalación de su proyecto.</>,
             ]}
@@ -132,9 +132,8 @@ export default function PrivacyPage() {
         <Section title="6. Transferencia internacional de datos">
           <p>
             Algunos de los proveedores mencionados almacenan o procesan datos en servidores ubicados
-            fuera de Costa Rica, incluidos los Estados Unidos. Seleccionamos proveedores que aplican
-            medidas de seguridad reconocidas. Al usar nuestros servicios, usted consiente esta
-            transferencia con las finalidades descritas en esta política.
+            fuera de Costa Rica, incluidos los Estados Unidos. Esa transferencia se realiza
+            únicamente para las finalidades descritas en esta política.
           </p>
         </Section>
 
@@ -143,17 +142,16 @@ export default function PrivacyPage() {
             Conservamos sus datos mientras sean necesarios para la finalidad con que fueron
             recopilados: atender su consulta, mantener su cuenta activa o gestionar su pedido y su
             garantía. Los datos vinculados a compras y facturación se conservan durante los plazos
-            que exige la legislación tributaria y comercial. Cumplidos esos plazos, se eliminan o se
-            anonimizan.
+            que exige la legislación tributaria y comercial. Puede solicitar su
+            supresión como se indica en la sección 9.
           </p>
         </Section>
 
         <Section title="8. Seguridad">
           <p>
-            Aplicamos medidas técnicas y organizativas para proteger sus datos: conexión cifrada
-            (HTTPS) en todo el sitio, contraseñas cifradas, acceso restringido al personal autorizado
-            y pagos procesados por una pasarela especializada con autenticación 3D Secure. Ningún
-            sistema es completamente infalible, pero trabajamos para mantener sus datos protegidos.
+            El sitio funciona sobre conexión cifrada (HTTPS) y el acceso a las cuentas requiere usuario
+            y contraseña. Ningún sistema es completamente infalible; si cree que sus datos pudieron
+            verse afectados, escríbanos a {email}.
           </p>
         </Section>
 
@@ -181,18 +179,19 @@ export default function PrivacyPage() {
         </Section>
 
         <Section title="10. Cookies y almacenamiento en su navegador">
-          <p>Usamos dos tipos de tecnologías:</p>
+          <p>Usamos estas tecnologías:</p>
           <List
             items={[
-              <><strong className="text-ink">Esenciales (siempre activas):</strong> guardan su elección sobre cookies, el contenido de su carrito y el avance de su cotización en su propio navegador, y mantienen abierta la sesión de su cuenta. Sin ellas, estas funciones no operan.</>,
-              <><strong className="text-ink">Analítica (solo si usted acepta):</strong> Google Analytics, a través de Google Tag Manager, usa cookies (como _ga) para medir de forma estadística cómo se usa el sitio. Si usted rechaza las cookies, la medición permanece desactivada.</>,
+              <><strong className="text-ink">Esenciales (siempre activas):</strong> guardan en su navegador su elección sobre cookies y, cuando usa esas funciones, el contenido de su carrito, el avance de su cotización y la sesión de su cuenta.</>,
+              <><strong className="text-ink">Analítica y publicidad de Google:</strong> Google Tag Manager carga las etiquetas de Google Analytics y Google Ads. Si usted acepta, pueden guardar cookies (como _ga) e identificadores para medir el uso del sitio y los resultados de nuestra publicidad.</>,
+              <><strong className="text-ink">Si usted rechaza o no elige:</strong> las etiquetas se cargan con el consentimiento denegado (modo de consentimiento de Google). No guardan cookies de analítica ni de publicidad, pero envían a Google señales limitadas, como la página visitada y datos técnicos de la conexión, que se usan para estimar resultados.</>,
             ]}
           />
           <p>
-            Puede aceptar o rechazar las cookies de analítica desde el aviso que aparece al entrar al
-            sitio. Para cambiar su decisión, borre los datos de este sitio en su navegador y el aviso
-            volverá a mostrarse. También puede bloquear las cookies desde la configuración de su
-            navegador.
+            Puede aceptar o rechazar las cookies desde el aviso que aparece al entrar al sitio. Para
+            cambiar su decisión, borre los datos de este sitio en su navegador y el aviso volverá a
+            mostrarse. También puede bloquear las cookies y las etiquetas desde la configuración o las
+            extensiones de su navegador.
           </p>
         </Section>
 
