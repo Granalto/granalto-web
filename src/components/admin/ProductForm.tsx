@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Loader2, Upload } from "lucide-react";
+import { Loader2, Upload, X, Star } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { TIPOS_PRODUCTO } from "@/lib/store/tenax";
 import type { Category, Product } from "@/types/store";
@@ -30,25 +30,55 @@ export function ProductForm({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [gallery, setGallery] = useState<string[]>(product?.gallery ?? []);
+  const [galleryUploading, setGalleryUploading] = useState(false);
+  const [galleryError, setGalleryError] = useState<string | null>(null);
 
   const attributesText = Object.entries(product?.attributes ?? {})
     .map(([k, v]) => `${k}: ${v}`)
     .join("\n");
 
+  /** Sube un archivo al bucket de imágenes y devuelve su URL pública. */
+  async function subir(file: File): Promise<string> {
+    const supabase = createSupabaseBrowserClient();
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage.from("product-images").upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (error) throw error;
+    return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  }
+
+  async function onGallery(files: FileList) {
+    setGalleryUploading(true);
+    setGalleryError(null);
+    const nuevas: string[] = [];
+    let fallos = 0;
+    for (const f of Array.from(files)) {
+      try {
+        nuevas.push(await subir(f));
+      } catch {
+        fallos++;
+      }
+    }
+    setGallery((g) => [...g, ...nuevas]);
+    if (fallos) setGalleryError(`${fallos} foto(s) no se pudieron subir. Intente de nuevo.`);
+    setGalleryUploading(false);
+  }
+
+  /** Convierte una foto de la galería en la principal (la principal pasa a la galería). */
+  function hacerPrincipal(url: string) {
+    setGallery((g) => [...g.filter((u) => u !== url), ...(imageUrl ? [imageUrl] : [])]);
+    setImageUrl(url);
+  }
+
   async function onImage(file: File) {
     setUploading(true);
     setUploadError(null);
     try {
-      const supabase = createSupabaseBrowserClient();
-      const ext = file.name.split(".").pop() || "jpg";
-      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from("product-images").upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-      });
-      if (error) throw error;
-      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
-      setImageUrl(data.publicUrl);
+      setImageUrl(await subir(file));
     } catch {
       setUploadError("No se pudo subir la imagen. Intente de nuevo.");
     } finally {
@@ -309,21 +339,64 @@ export function ProductForm({
         </div>
 
         <div className="rounded-sm border border-stone-beige bg-white p-4">
-          <label htmlFor="gallery" className={label}>
-            Galería (una URL por línea)
+          <p className={label}>Más fotos ({gallery.length})</p>
+          {gallery.length > 0 && (
+            <ul className="mb-3 grid grid-cols-3 gap-2">
+              {gallery.map((url) => (
+                <li key={url} className="group relative aspect-square overflow-hidden rounded-sm bg-stone-beige">
+                  <Image src={url} alt="Foto de galería" fill sizes="110px" className="object-cover" />
+                  <div className="absolute inset-x-0 top-0 flex justify-between p-1">
+                    <button
+                      type="button"
+                      onClick={() => hacerPrincipal(url)}
+                      title="Usar como imagen principal"
+                      aria-label="Usar como imagen principal"
+                      className="rounded-sm bg-white/90 p-1 text-ink hover:bg-white"
+                    >
+                      <Star aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGallery((g) => g.filter((u) => u !== url))}
+                      title="Quitar foto"
+                      aria-label="Quitar foto"
+                      className="rounded-sm bg-white/90 p-1 text-[#a03826] hover:bg-white"
+                    >
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-sm border border-ink px-3 py-2 text-sm text-ink hover:bg-ink hover:text-ivory">
+            {galleryUploading ? (
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload aria-hidden="true" className="h-4 w-4" />
+            )}
+            {galleryUploading ? "Subiendo…" : "Agregar fotos"}
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files?.length) onGallery(e.target.files);
+                e.target.value = "";
+              }}
+            />
           </label>
-          <textarea
-            id="gallery"
-            name="gallery"
-            rows={3}
-            defaultValue={(product?.gallery ?? []).join("\n")}
-            className={`${field} resize-y text-xs`}
-          />
+          <p className="mt-2 text-xs text-mineral">
+            Podés elegir varias a la vez. ★ la pasa a principal, ✕ la quita.
+          </p>
+          {galleryError && <p className="mt-2 text-xs text-[#a03826]">{galleryError}</p>}
+          <input type="hidden" name="gallery" value={gallery.join("\n")} />
         </div>
 
         <button
           type="submit"
-          disabled={saving || uploading}
+          disabled={saving || uploading || galleryUploading}
           className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-ink px-6 py-3 text-sm font-medium text-ivory hover:bg-charcoal disabled:opacity-60"
         >
           {saving && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
