@@ -16,17 +16,30 @@ export const metadata = { title: "Admin | Productos", robots: { index: false } }
 export default async function AdminProductosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ categoria?: string }>;
+  searchParams: Promise<{ categoria?: string; ver?: string }>;
 }) {
   await requireAdmin();
-  const { categoria } = await searchParams;
+  const { categoria, ver } = await searchParams;
   const categories = await getCategories();
   const activeCat = categoria ? categories.find((c) => c.slug === categoria) : undefined;
-  const products = await getAllProducts(activeCat?.id);
+  const todos = await getAllProducts(activeCat?.id);
   const alertaActiva = await getStockAlertaActiva();
 
-  const visibleCount = products.filter((p) => p.available).length;
-  const hiddenCount = products.length - visibleCount;
+  const visibleCount = todos.filter((p) => p.available).length;
+  const hiddenCount = todos.length - visibleCount;
+  const vista = ver === "ocultos" || ver === "visibles" ? ver : undefined;
+  const products =
+    vista === "ocultos" ? todos.filter((p) => !p.available)
+    : vista === "visibles" ? todos.filter((p) => p.available)
+    : todos;
+  /** Enlace que conserva la marca y cambia la vista (todos/visibles/ocultos). */
+  const hrefVista = (v?: string) => {
+    const q = new URLSearchParams();
+    if (activeCat) q.set("categoria", activeCat.slug);
+    if (v) q.set("ver", v);
+    const t = q.toString();
+    return `/admin/productos${t ? `?${t}` : ""}`;
+  };
   const scopeLabel = activeCat ? `de ${activeCat.name}` : "";
 
   return (
@@ -35,7 +48,7 @@ export default async function AdminProductosPage({
         <div>
           <h1 className="font-sans text-2xl font-bold text-ink">Productos</h1>
           <p className="text-sm text-charcoal/70">
-            {products.length} en total · {visibleCount} visibles · {hiddenCount} ocultos
+            {todos.length} en total · {visibleCount} visibles · {hiddenCount} ocultos
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -52,7 +65,7 @@ export default async function AdminProductosPage({
 
       <div className="mt-5 flex flex-wrap gap-2">
         <Link
-          href="/admin/productos"
+          href={vista ? `/admin/productos?ver=${vista}` : "/admin/productos"}
           className={cn(
             "rounded-sm border px-3 py-1.5 text-sm",
             !activeCat ? "border-ink bg-ink text-ivory" : "border-stone-beige text-charcoal hover:border-mineral",
@@ -63,7 +76,7 @@ export default async function AdminProductosPage({
         {categories.map((c) => (
           <Link
             key={c.id}
-            href={`/admin/productos?categoria=${c.slug}`}
+            href={`/admin/productos?categoria=${c.slug}${vista ? `&ver=${vista}` : ""}`}
             className={cn(
               "rounded-sm border px-3 py-1.5 text-sm",
               activeCat?.id === c.id
@@ -72,6 +85,27 @@ export default async function AdminProductosPage({
             )}
           >
             {c.name}
+          </Link>
+        ))}
+      </div>
+
+      {/* Ver todos / solo visibles / solo ocultos */}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {[
+          { v: undefined, label: `Todos (${todos.length})`, Icon: null },
+          { v: "visibles", label: `Visibles (${visibleCount})`, Icon: Eye },
+          { v: "ocultos", label: `Ocultos (${hiddenCount})`, Icon: EyeOff },
+        ].map(({ v, label, Icon }) => (
+          <Link
+            key={label}
+            href={hrefVista(v)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-sm",
+              vista === v ? "border-ink bg-ink text-ivory" : "border-stone-beige text-charcoal hover:border-mineral",
+            )}
+          >
+            {Icon && <Icon aria-hidden="true" className="h-4 w-4" />}
+            {label}
           </Link>
         ))}
       </div>
