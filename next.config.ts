@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // Se sirven las fotos tal cual, sin el optimizador de Vercel: el plan
+    // gratuito agotó su cuota y respondía 402 (las fotos no cargaban).
+    unoptimized: true,
     // Los placeholders temporales son SVG locales; al reemplazarlos por
     // fotografías (JPG/WebP/AVIF) esta excepción puede eliminarse.
     dangerouslyAllowSVG: true,
