@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/AdminNav";
@@ -18,7 +18,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             Granalto <span className="text-mineral">· Admin</span>
           </Link>
           <div className="order-3 w-full sm:order-2 sm:w-auto sm:flex-1 sm:px-4">
-            <AdminNav />
+            <Suspense fallback={null}>
+              <AdminNav />
+            </Suspense>
           </div>
           <div className="order-2 flex items-center gap-3 sm:order-3">
             <Link href="/tienda" className="hidden text-sm text-mineral hover:text-ink sm:inline">

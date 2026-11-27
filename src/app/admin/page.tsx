@@ -108,6 +108,12 @@ export default async function AdminInicioPage() {
           >
             <Store className="h-4 w-4" /> Ver tienda
           </Link>
+          <Link
+            href="/admin/productos?ver=ocultos"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-stone-beige bg-white px-4 py-2 text-sm text-charcoal hover:border-ink"
+          >
+            <EyeOff className="h-4 w-4" /> Productos ocultos ({ocultos})
+          </Link>
         </div>
       </div>
 

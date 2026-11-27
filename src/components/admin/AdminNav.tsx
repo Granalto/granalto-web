@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, Tags, ShoppingBag, FileText, Users, Layers, Newspaper } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { EyeOff, LayoutDashboard, Package, Tags, ShoppingBag, FileText, Users, Layers, Newspaper } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Inicio", icon: LayoutDashboard, exact: true },
   { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/productos?ver=ocultos", label: "Ocultos", icon: EyeOff },
   { href: "/admin/categorias", label: "Marcas", icon: Tags },
   { href: "/admin/materiales", label: "Materiales cotizador", icon: Layers },
   { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingBag },
@@ -18,10 +19,17 @@ const items = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const ver = useSearchParams().get("ver");
   return (
     <nav className="flex flex-wrap items-center gap-1">
       {items.map((it) => {
-        const active = it.exact ? pathname === it.href : pathname.startsWith(it.href);
+        const [ruta, query] = it.href.split("?");
+        const enOcultos = pathname === "/admin/productos" && ver === "ocultos";
+        const active = query
+          ? enOcultos
+          : it.exact
+            ? pathname === ruta
+            : pathname.startsWith(ruta) && !(ruta === "/admin/productos" && enOcultos);
         return (
           <Link
             key={it.href}
