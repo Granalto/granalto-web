@@ -5,7 +5,7 @@ import { getAllProducts } from "@/lib/store/admin";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin | Categorías", robots: { index: false } };
+export const metadata = { title: "Admin | Marcas", robots: { index: false } };
 
 export default async function AdminCategoriasPage() {
   await requireAdmin();
@@ -20,9 +20,9 @@ export default async function AdminCategoriasPage() {
   return (
     <AdminShell>
       <div className="mb-6">
-        <h1 className="font-sans text-2xl font-bold text-ink">Categorías</h1>
+        <h1 className="font-sans text-2xl font-bold text-ink">Marcas</h1>
         <p className="text-sm text-charcoal/70">
-          {categories.length} categoría(s). Se usan en el desplegable al crear/editar productos y
+          {categories.length} marca(s). Se usan en el desplegable al crear/editar productos y
           en los filtros y la búsqueda de la tienda.
         </p>
       </div>
