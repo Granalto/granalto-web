@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Pencil, Eye, EyeOff, Trash2, AlertTriangle } from "lucide-react";
 import { formatPrice } from "@/lib/store/format";
-import { stockBajo, STOCK_BLOQUEO } from "@/lib/store/stock";
+import { stockBajo, STOCK_ALERTA, STOCK_BLOQUEO } from "@/lib/store/stock";
 import {
   bulkDeleteProducts,
   bulkSetAvailabilityForIds,
@@ -89,9 +89,9 @@ export function ProductsTable({
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
             {bloqueados > 0 && (
-              <strong>{bloqueados} producto(s) bloqueado(s) por quedarse sin stock. </strong>
+              <strong>{bloqueados} producto(s) bloqueado(s) por pocas existencias (≤ {STOCK_BLOQUEO} unidades), ya no se venden en la tienda. </strong>
             )}
-            {pocos > 0 && <>{pocos} con poco stock (≤ {3} unidades). Revisá y reponé.</>}
+            {pocos > 0 && <>{pocos} con pocas existencias (≤ {STOCK_ALERTA} unidades). Revisá y reponé.</>}
           </span>
         </div>
       )}
@@ -206,7 +206,7 @@ export function ProductsTable({
                       <span className="text-charcoal">{p.stock}</span>
                       {!alertaActiva ? null : p.stock <= STOCK_BLOQUEO ? (
                         <span className="inline-flex items-center gap-1 rounded-sm bg-[#a03826]/10 px-2 py-0.5 text-[11px] font-medium text-[#a03826]">
-                          <AlertTriangle className="h-3 w-3" /> Sin stock · bloqueado
+                          <AlertTriangle className="h-3 w-3" /> Pocas existencias · bloqueado
                         </span>
                       ) : stockBajo(p.stock) ? (
                         <span className="inline-flex items-center gap-1 rounded-sm bg-[#b8863b]/15 px-2 py-0.5 text-[11px] font-medium text-[#8a5f24]">

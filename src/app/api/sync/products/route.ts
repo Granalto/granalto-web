@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { debeBloquearPorStock } from "@/lib/store/stock";
+import { getStockAlertaActiva } from "@/lib/store/settings";
 import { z } from "zod";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { rateLimit, clientIp } from "@/lib/api/rate-limit";
@@ -121,6 +123,7 @@ export async function POST(req: Request) {
     const usedSlugs = new Set<string>();
     const inserts: Record<string, unknown>[] = [];
 
+    const bloqueoStock = await getStockAlertaActiva();
     for (const it of items) {
       const sku = it.sku.trim();
       const catId = it.category ? catMap.get(it.category.trim()) : undefined;
@@ -136,6 +139,8 @@ export async function POST(req: Request) {
         if (catId) patch.category_id = catId;
         if (it.discontinued === true) patch.available = false;
         else if (typeof it.available === "boolean") patch.available = it.available;
+        // Regla de stock: con 3 unidades o menos queda bloqueado (no se vende).
+        if (bloqueoStock && it.stock !== undefined && debeBloquearPorStock(it.stock)) patch.available = false;
 
         if (Object.keys(patch).length === 0) {
           skipped++;

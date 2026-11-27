@@ -52,7 +52,7 @@ function parseForm(formData: FormData, bloqueoStock: boolean): ProductInput {
     currency: (formData.get("currency") as string) || "CRC",
     compare_at_price,
     stock,
-    // Regla de stock (si la alerta está activa): con 1 unidad o menos, el
+    // Regla de stock (si la alerta está activa): con 3 unidades o menos, el
     // producto queda bloqueado (no disponible) aunque se marque visible.
     available: formData.get("available") === "on" && !(bloqueoStock && debeBloquearPorStock(stock)),
     featured: formData.get("featured") === "on",

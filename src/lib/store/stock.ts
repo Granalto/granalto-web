@@ -1,16 +1,16 @@
 /**
  * Reglas de stock de la tienda.
  *
- * - Bloqueo automático: cuando a un producto le queda 1 unidad o menos, se
+ * - Bloqueo automático: cuando a un producto le quedan 3 unidades o menos, se
  *   marca como NO disponible (se oculta de la tienda) para no vender de más.
  * - Alerta de poco stock: cuando quedan pocas unidades, el admin lo ve resaltado.
  */
 
 /** A este nivel (o menos) el producto se bloquea automáticamente. */
-export const STOCK_BLOQUEO = 1;
+export const STOCK_BLOQUEO = 3;
 
 /** A este nivel (o menos) se muestra alerta de poco stock en el admin. */
-export const STOCK_ALERTA = 3;
+export const STOCK_ALERTA = 5;
 
 /** true si el producto debe bloquearse (no disponible) por quedarse sin stock. */
 export function debeBloquearPorStock(stock: number): boolean {

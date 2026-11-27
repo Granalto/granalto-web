@@ -100,7 +100,7 @@ export async function createOrder(formData: FormData) {
   const { error: itemsError } = await supabase.from("order_items").insert(rows);
   if (itemsError) throw new Error(itemsError.message);
 
-  // Descuento de stock + bloqueo automático a ≤1 unidad. Usa el cliente de
+  // Descuento de stock + bloqueo automático a ≤3 unidades. Usa el cliente de
   // servicio (service role) porque actualizar productos requiere permisos de
   // admin por RLS. Si no está configurado, el stock no se descuenta.
   try {

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { debeBloquearPorStock } from "@/lib/store/stock";
 import { Check, MessageCircle } from "lucide-react";
 import { CTASection } from "@/components/sections/CTASection";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -75,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
 
             <p className="mt-3 text-sm">
-              {product.available && product.stock > 0 ? (
+              {product.available && !debeBloquearPorStock(product.stock) ? (
                 <span className="inline-flex items-center gap-1.5 text-ink">
                   <Check aria-hidden="true" className="h-4 w-4" /> Disponible
                 </span>

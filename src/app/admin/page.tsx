@@ -10,7 +10,10 @@ import {
   Plus,
   Store,
   Layers,
+  AlertTriangle,
 } from "lucide-react";
+import { getStockAlertaActiva } from "@/lib/store/settings";
+import { debeBloquearPorStock, stockBajo } from "@/lib/store/stock";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -26,13 +29,17 @@ export default async function AdminInicioPage() {
 
   // Una sola tanda de consultas en paralelo (evita timeouts).
   const [productsRes, ordersRes, itemsRes, solicitudesRes] = await Promise.all([
-    supabase.from("products").select("id, available"),
+    supabase.from("products").select("id, name, stock, available"),
     supabase.from("orders").select("*").order("created_at", { ascending: false }),
     supabase.from("order_items").select("product_name, quantity, line_total"),
     supabase.from("configuraciones").select("id", { count: "exact", head: true }),
   ]);
 
-  const products = (productsRes.data ?? []) as { id: string; available: boolean }[];
+  const products = (productsRes.data ?? []) as { id: string; name: string; stock: number; available: boolean }[];
+  const alertaStock = await getStockAlertaActiva();
+  const pocasExistencias = alertaStock
+    ? products.filter((p) => stockBajo(p.stock)).sort((a, b) => a.stock - b.stock)
+    : [];
   const orders = (ordersRes.data ?? []) as Order[];
   const items = (itemsRes.data ?? []) as { product_name: string; quantity: number; line_total: number }[];
   const solicitudes = solicitudesRes.count ?? 0;
@@ -103,6 +110,32 @@ export default async function AdminInicioPage() {
           </Link>
         </div>
       </div>
+
+      {/* Alerta de pocas existencias */}
+      {pocasExistencias.length > 0 && (
+        <div role="alert" className="mt-6 rounded-sm border border-[#b8863b]/40 bg-[#b8863b]/10 p-4 text-sm text-[#8a5f24]">
+          <p className="flex items-center gap-2 font-medium">
+            <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
+            Quedan pocas existencias en {pocasExistencias.length} producto(s)
+          </p>
+          <ul className="mt-2 space-y-1 pl-6">
+            {pocasExistencias.slice(0, 8).map((p) => (
+              <li key={p.id}>
+                <Link href={`/admin/productos/${p.id}`} className="underline underline-offset-2 hover:text-ink">
+                  {p.name}
+                </Link>{" "}
+                — {p.stock} unidad(es)
+                {debeBloquearPorStock(p.stock) ? " · bloqueado, ya no se vende" : ""}
+              </li>
+            ))}
+          </ul>
+          {pocasExistencias.length > 8 && (
+            <Link href="/admin/productos" className="mt-2 inline-block pl-6 underline underline-offset-2">
+              Ver los {pocasExistencias.length} en Productos
+            </Link>
+          )}
+        </div>
+      )}
 
       {/* Tarjetas de resumen */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
