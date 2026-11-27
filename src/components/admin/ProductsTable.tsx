@@ -162,7 +162,7 @@ export function ProductsTable({
                 />
               </th>
               <th className="px-4 py-3 font-medium">Producto</th>
-              <th className="px-4 py-3 font-medium">Categoría</th>
+              <th className="px-4 py-3 font-medium">Marca</th>
               <th className="px-4 py-3 font-medium">Precio</th>
               <th className="px-4 py-3 font-medium">Stock</th>
               <th className="px-4 py-3 font-medium">Visibilidad</th>

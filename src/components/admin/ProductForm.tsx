@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { Loader2, Upload } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { TENAX_CATEGORIAS } from "@/lib/store/tenax";
+import { TIPOS_PRODUCTO } from "@/lib/store/tenax";
 import type { Category, Product } from "@/types/store";
 
 function slugify(s: string) {
@@ -109,7 +109,7 @@ export function ProductForm({
 
         <div>
           <label htmlFor="category_id" className={label}>
-            Categoría
+            Marca
           </label>
           <select
             id="category_id"
@@ -117,7 +117,7 @@ export function ProductForm({
             defaultValue={product?.category_id ?? ""}
             className={field}
           >
-            <option value="">Sin categoría</option>
+            <option value="">Sin marca</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -128,7 +128,7 @@ export function ProductForm({
 
         <div>
           <label htmlFor="tenax_category" className={label}>
-            Categoría Tenax
+            Tipo
           </label>
           <select
             id="tenax_category"
@@ -136,15 +136,15 @@ export function ProductForm({
             defaultValue={product?.tenax_category ?? ""}
             className={field}
           >
-            <option value="">No aplica (no es Tenax)</option>
-            {TENAX_CATEGORIAS.map((c) => (
+            <option value="">Sin tipo</option>
+            {TIPOS_PRODUCTO.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
               </option>
             ))}
           </select>
           <p className="mt-1 text-xs text-mineral">
-            Solo para productos de la línea Tenax. Dejalo en «No aplica» para el resto.
+            Accesorio, o la categoría del producto si es Tenax (Adhesivos, Selladores…).
           </p>
         </div>
 

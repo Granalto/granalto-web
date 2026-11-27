@@ -12,10 +12,19 @@ export const TENAX_CATEGORIAS = [
   { value: "limpieza-profesional", label: "Limpieza profesional" },
 ] as const;
 
+/**
+ * Tipo de producto (campo «Tipo» del admin y filtro de la tienda). Se guarda
+ * en la misma columna `tenax_category`: «accesorio» o una categoría Tenax.
+ */
+export const TIPOS_PRODUCTO = [
+  { value: "accesorio", label: "Accesorio" },
+  ...TENAX_CATEGORIAS,
+] as const;
+
 export type TenaxCategoria = (typeof TENAX_CATEGORIAS)[number]["value"];
 
 /** Devuelve la etiqueta visible de una subcategoría Tenax, o null si no aplica. */
 export function tenaxLabel(value: string | null | undefined): string | null {
   if (!value) return null;
-  return TENAX_CATEGORIAS.find((c) => c.value === value)?.label ?? null;
+  return TIPOS_PRODUCTO.find((c) => c.value === value)?.label ?? null;
 }

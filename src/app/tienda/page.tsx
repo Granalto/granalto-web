@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StoreProductCard } from "@/components/store/StoreProductCard";
 import { getCategories, getProducts } from "@/lib/store/queries";
-import { TENAX_CATEGORIAS } from "@/lib/store/tenax";
+import { TIPOS_PRODUCTO } from "@/lib/store/tenax";
 import { buildMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
@@ -101,7 +101,7 @@ export default async function StorePage({
         {categories.length > 0 && (
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="mr-1 text-xs font-medium uppercase tracking-wide text-mineral">
-              Categoría
+              Marca
             </span>
             <Link
               href={buildHref()}
@@ -134,7 +134,7 @@ export default async function StorePage({
         {/* Filtro por subcategoría Tenax */}
         <div className="mb-8 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-xs font-medium uppercase tracking-wide text-mineral">
-            Tenax
+            Tipo
           </span>
           <Link
             href={buildTenaxHref()}
@@ -147,7 +147,7 @@ export default async function StorePage({
           >
             Todas
           </Link>
-          {TENAX_CATEGORIAS.map((c) => (
+          {TIPOS_PRODUCTO.map((c) => (
             <Link
               key={c.value}
               href={buildTenaxHref(c.value)}
